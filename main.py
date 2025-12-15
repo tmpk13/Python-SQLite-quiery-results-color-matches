@@ -29,7 +29,7 @@ def sq(query_string:str, conn:"Connection", search_str:str|list="", result_color
   input_str = ""
 
   if pretty:
-    input_str = df.to_markdown(tablefmt='grid')
+    input_str = df.to_markdown(tablefmt='rounded_grid')
   else:
     input_str = df.to_string();
 
