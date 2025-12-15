@@ -1,7 +1,6 @@
 import re
 import sqlite3
 import pandas as pd
-
 def color_matches(string_in:str, match_str:str, result_color:str="32"):
   """ Return string with regex matches colored with terminal colors
   Args:
@@ -9,21 +8,32 @@ def color_matches(string_in:str, match_str:str, result_color:str="32"):
     match_str (string): Regex string to match
     result_color (string): Terminal color code to use for matches
   """
+  # I think lambda is clearer than this
+  # result_str = re.sub(search_str, f"""\033[{result_color}m\\g<0>\033[0m""", input_str)
+  
   return re.sub(match_str, lambda m : f"""\033[{result_color}m{m.group()}\033[0m""", string_in)
 
-def sq(query_string:str, conn:"Connection", search_str:str|list="", result_color:str="92"):
+def sq(query_string:str, conn:"Connection", search_str:str|list="", result_color:str="92", pretty:bool=False):
   """ Quiery SQLite3 db, and return results colored with terminal color codes
   Args:
     query_string (str): SQL quiery 
     conn (Connection): SQLite connection: sqlite3.connect(<db>)
     search_str (str|list): String to seach for in SQL quiery results
     result_color (string): Terminal color code for matches
+    pretty (bool): Use tabulate to make outlines for tables
   """
   # Quiery database storing the results in a data frame
   df = pd.read_sql_query(query_string, conn)
+  
   # Convert data frame to string
-  input_str = df.to_string();
+  input_str = ""
 
+  if pretty:
+    input_str = df.to_markdown(tablefmt='grid')
+  else:
+    input_str = df.to_string();
+
+  # String for results
   result_str = "";
   
   
@@ -55,10 +65,6 @@ def sq(query_string:str, conn:"Connection", search_str:str|list="", result_color
       result_str = input_str
     elif type(search_str) == str:
       # From search string return the string with matches in color
-      
-      # I think lambda is clearer than this
-      # result_str = re.sub(search_str, f"""\033[{result_color}m\\g<0>\033[0m""", input_str)
-      
       # Set result to return
       result_str = color_matches(input_str, search_str, result_color)
 
