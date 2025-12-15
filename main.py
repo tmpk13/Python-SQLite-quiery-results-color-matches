@@ -1,6 +1,3 @@
-import re
-import sqlite3
-import pandas as pd
 def color_matches(string_in:str, match_str:str, result_color:str="32"):
   """ Return string with regex matches colored with terminal colors
   Args:
@@ -13,7 +10,7 @@ def color_matches(string_in:str, match_str:str, result_color:str="32"):
   
   return re.sub(match_str, lambda m : f"""\033[{result_color}m{m.group()}\033[0m""", string_in)
 
-def sq(query_string:str, conn:"Connection", search_str:str|list="", result_color:str="92", pretty:bool=False):
+def sq(query_string:str, conn:"Connection", search_str:str|list="", result_color:str="92", pretty:bool=False, **kwargs):
   """ Quiery SQLite3 db, and return results colored with terminal color codes
   Args:
     query_string (str): SQL quiery 
@@ -21,7 +18,10 @@ def sq(query_string:str, conn:"Connection", search_str:str|list="", result_color
     search_str (str|list): String to seach for in SQL quiery results
     result_color (string): Terminal color code for matches
     pretty (bool): Use tabulate to make outlines for tables
+
+    kwargs: Set args search_str, result_color, pretty via keyword arguments
   """
+  
   # Quiery database storing the results in a data frame
   df = pd.read_sql_query(query_string, conn)
   
@@ -36,6 +36,17 @@ def sq(query_string:str, conn:"Connection", search_str:str|list="", result_color
   # String for results
   result_str = "";
   
+
+  # Set values from key word arguments if they are set
+  kwargs_k = {
+      "search_str":search_str,
+      "result_color":result_color,
+      "pretty":pretty
+  }
+  for k, v in kwargs.items():
+    if kwargs_k[k]:
+      kwargs_k[k] = v
+
   
   # Use input [["<string>", "[color]"], ...]
   # or ["<string>", ...]
