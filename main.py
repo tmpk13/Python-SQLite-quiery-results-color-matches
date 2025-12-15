@@ -1,3 +1,7 @@
+import pandas as pd
+import re
+import sqlite3
+
 def color_matches(string_in:str, match_str:str, result_color:str="32"):
   """ Return string with regex matches colored with terminal colors
   Args:
